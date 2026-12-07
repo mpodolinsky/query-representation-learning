@@ -116,6 +116,21 @@ def main():
     args.out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out_fig, bbox_inches="tight")
     fig.savefig(args.out_fig.with_suffix(".png"), bbox_inches="tight", dpi=200)
+
+    # single-column version: the primary benchmark only
+    b = BENCHMARKS[0]
+    d = load_data(b, split_seed=args.split_seed)
+    models = pd.read_csv(DATA_DIR / b / "models.csv")
+    fig1, ax = plt.subplots(figsize=(3.3, 2.5))
+    im = heatmap(ax, theme_table(d, dict(zip(models.model, models.display_name))),
+                 f"{NAMES[b]} ({len(d.train):,} training queries)", cmap)
+    cb = fig1.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    cb.set_label("mean score", fontsize=6.5, color=INK)
+    cb.ax.tick_params(labelsize=6, length=0)
+    cb.outline.set_visible(False)
+    one = args.out_fig.with_name(args.out_fig.stem + "_" + b + ".pdf")
+    fig1.savefig(one, bbox_inches="tight")
+    fig1.savefig(one.with_suffix(".png"), bbox_inches="tight", dpi=200)
     args.out_json.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
     print(f"figure: {args.out_fig}\nstats: {args.out_json}")
